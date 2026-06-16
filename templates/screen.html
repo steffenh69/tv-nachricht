@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Nachricht</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      background: #000;
+      color: #fff;
+      width: 100vw;
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      font-family: -apple-system, "Segoe UI", sans-serif;
+      overflow: hidden;
+    }
+
+    /* Animated gradient border */
+    .frame {
+      position: relative;
+      background: #111;
+      border-radius: 2.5vw;
+      padding: 6vw 8vw;
+      max-width: 85vw;
+      text-align: center;
+      box-shadow: 0 0 80px rgba(59,130,246,0.4), 0 0 160px rgba(59,130,246,0.15);
+      border: 3px solid rgba(59,130,246,0.6);
+      animation: glow 2s ease-in-out infinite alternate;
+    }
+
+    @keyframes glow {
+      from { box-shadow: 0 0 60px rgba(59,130,246,0.4), 0 0 120px rgba(59,130,246,0.1); }
+      to   { box-shadow: 0 0 100px rgba(99,179,237,0.7), 0 0 200px rgba(59,130,246,0.25); }
+    }
+
+    .icon {
+      font-size: 8vw;
+      margin-bottom: 3vw;
+      animation: bounce 1s ease-in-out 3;
+    }
+
+    @keyframes bounce {
+      0%,100% { transform: translateY(0); }
+      50%      { transform: translateY(-8px); }
+    }
+
+    .message {
+      font-size: clamp(2rem, 5vw, 5rem);
+      font-weight: 800;
+      line-height: 1.2;
+      color: #fff;
+      text-shadow: 0 0 30px rgba(255,255,255,0.3);
+      word-break: break-word;
+    }
+
+    /* Countdown ring */
+    .countdown-wrap {
+      margin-top: 5vw;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 1.5vw;
+    }
+
+    svg.ring {
+      width: 6vw; height: 6vw;
+      min-width: 48px; min-height: 48px;
+      transform: rotate(-90deg);
+    }
+
+    .ring-bg { fill: none; stroke: rgba(255,255,255,0.15); stroke-width: 4; }
+    .ring-fg {
+      fill: none;
+      stroke: #3b82f6;
+      stroke-width: 4;
+      stroke-linecap: round;
+      stroke-dasharray: 113;   /* 2π×18 ≈ 113 */
+      stroke-dashoffset: 0;
+      transition: stroke-dashoffset 1s linear;
+    }
+
+    .countdown-num {
+      font-size: clamp(1.2rem, 3vw, 2.5rem);
+      font-weight: 700;
+      color: #93c5fd;
+      min-width: 2ch;
+      text-align: center;
+    }
+
+    /* Fade out */
+    body.fading { animation: fadeOut 1.5s forwards; }
+    @keyframes fadeOut { to { opacity: 0; } }
+  </style>
+</head>
+<body>
+
+<div class="frame">
+  <div class="icon">📢</div>
+  <div class="message">{{ message }}</div>
+
+  <div class="countdown-wrap">
+    <svg class="ring" viewBox="0 0 40 40">
+      <circle class="ring-bg" cx="20" cy="20" r="18"/>
+      <circle class="ring-fg" id="ringFg" cx="20" cy="20" r="18"/>
+    </svg>
+    <span class="countdown-num" id="countNum">{{ duration }}</span>
+  </div>
+</div>
+
+<script>
+  const TOTAL = {{ duration }};
+  let left = TOTAL;
+  const ring = document.getElementById('ringFg');
+  const num  = document.getElementById('countNum');
+  const CIRCUM = 113;
+
+  function tick() {
+    left--;
+    num.textContent = left;
+    ring.style.strokeDashoffset = CIRCUM * (1 - left / TOTAL);
+    if (left <= 0) {
+      document.body.classList.add('fading');
+      setTimeout(() => window.close(), 1600);
+    }
+  }
+
+  // Set initial state
+  ring.style.strokeDashoffset = 0;
+  setInterval(tick, 1000);
+</script>
+</body>
+</html>

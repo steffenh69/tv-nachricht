@@ -1,0 +1,12 @@
+{
+  "ha_url": "http://192.168.0.238:8123",
+  "ha_token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJkOTc1YTZlOTFmZDM0Y2MyYjhmZmMxOWU4NjkyZTU2ZCIsImlhdCI6MTc3OTAzNzUzNCwiZXhwIjoyMDk0Mzk3NTM0fQ.56ppYd_cZ8EvS-qCqdS3RClF6ZGnpRiYQbxKHNlrzgw",
+  "port": 5053,
+  "tv_entity": "media_player.fernseher_im_raum_kinderzimmer",
+  "tv_entity_2": "media_player.fernseher_im_raum_kinderzimmer_2",
+  "tts_entity": "tts.google_translate_en_com",
+  "local_ip": "192.168.1.179",
+  "notification_duration": 12,
+  "username": "steffen",
+  "password": "Hallofred"
+}

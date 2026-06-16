@@ -1,0 +1,505 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>📺 TV Nachricht — Kinderzimmer</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: #0f172a;
+      color: #e2e8f0;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 1rem;
+    }
+
+    .card {
+      background: #1e293b;
+      border: 1px solid #334155;
+      border-radius: 1.5rem;
+      padding: 2.5rem 2rem;
+      width: 100%;
+      max-width: 500px;
+      box-shadow: 0 25px 50px rgba(0,0,0,0.5);
+    }
+
+    .header {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      margin-bottom: 1.75rem;
+    }
+    .header-icon { font-size: 2.5rem; line-height: 1; }
+    .header-text h1 { font-size: 1.4rem; font-weight: 700; color: #f1f5f9; }
+    .header-text p  { font-size: 0.85rem; color: #94a3b8; margin-top: 0.1rem; }
+
+    /* ── Status + Toggle row ── */
+    .status-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: #0f172a;
+      border-radius: 0.75rem;
+      padding: 0.85rem 1.1rem;
+      margin-bottom: 1.75rem;
+      border: 1px solid #1e3a5f;
+    }
+
+    .status-left { display: flex; align-items: center; gap: 0.6rem; }
+    .status-lbl  { font-size: 0.8rem; color: #64748b; }
+
+    .dot { width: 9px; height: 9px; border-radius: 50%; background: #475569; flex-shrink: 0; }
+    .dot.on  { background: #22c55e; box-shadow: 0 0 6px #22c55e; }
+    .dot.off { background: #ef4444; }
+
+    .status-txt { font-size: 0.9rem; font-weight: 600; color: #f1f5f9; }
+
+    /* Toggle switch */
+    .toggle-wrap {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+    }
+    .toggle-label-txt {
+      font-size: 0.78rem;
+      color: #64748b;
+      user-select: none;
+    }
+    .toggle {
+      position: relative;
+      width: 52px;
+      height: 28px;
+      cursor: pointer;
+    }
+    .toggle input { display: none; }
+    .toggle-track {
+      position: absolute;
+      inset: 0;
+      background: #374151;
+      border-radius: 999px;
+      transition: background 0.25s;
+      border: 1px solid #4b5563;
+    }
+    .toggle input:checked ~ .toggle-track {
+      background: #16a34a;
+      border-color: #22c55e;
+    }
+    .toggle-thumb {
+      position: absolute;
+      top: 3px; left: 3px;
+      width: 20px; height: 20px;
+      background: #fff;
+      border-radius: 50%;
+      transition: transform 0.25s;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.4);
+    }
+    .toggle input:checked ~ .toggle-thumb { transform: translateX(24px); }
+
+    /* Section label */
+    .section-label {
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: #64748b;
+      margin-bottom: 0.6rem;
+    }
+
+    /* Quick messages */
+    .quick-btns {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      margin-bottom: 1.5rem;
+    }
+    .quick-btn {
+      background: #0f172a;
+      border: 1px solid #334155;
+      border-radius: 999px;
+      padding: 0.35rem 0.85rem;
+      font-size: 0.82rem;
+      color: #94a3b8;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .quick-btn:hover { border-color: #3b82f6; color: #93c5fd; background: #1e3a5f; }
+
+    /* Textarea */
+    textarea {
+      width: 100%;
+      background: #0f172a;
+      border: 1px solid #334155;
+      border-radius: 0.75rem;
+      padding: 0.9rem 1rem;
+      color: #f1f5f9;
+      font-size: 1rem;
+      font-family: inherit;
+      resize: vertical;
+      min-height: 75px;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+    textarea:focus { border-color: #3b82f6; }
+    textarea::placeholder { color: #475569; }
+
+    .char-count {
+      text-align: right;
+      font-size: 0.75rem; color: #475569;
+      margin-top: 0.35rem; margin-bottom: 1.25rem;
+    }
+
+    /* Timer box */
+    .timer-box {
+      background: #0f172a;
+      border: 1px solid #334155;
+      border-radius: 0.75rem;
+      padding: 1rem;
+      margin-bottom: 1rem;
+    }
+    .timer-box .section-label { margin-bottom: 0.75rem; }
+    .timer-row { display: flex; gap: 0.75rem; align-items: center; flex-wrap: wrap; }
+    .timer-field { display: flex; flex-direction: column; gap: 0.3rem; flex: 1; min-width: 90px; }
+    .timer-field label { font-size: 0.75rem; color: #64748b; }
+    .timer-field input,
+    .timer-field select {
+      background: #1e293b; border: 1px solid #334155; border-radius: 0.5rem;
+      padding: 0.5rem 0.65rem; color: #f1f5f9; font-size: 0.9rem;
+      font-family: inherit; outline: none; transition: border-color 0.2s; width: 100%;
+    }
+    .timer-field input:focus,
+    .timer-field select:focus { border-color: #3b82f6; }
+    .timer-field input[type=number]::-webkit-inner-spin-button { opacity: 0.5; }
+
+    .timer-status {
+      margin-top: 0.75rem; font-size: 0.82rem; color: #f59e0b;
+      display: none; align-items: center; gap: 0.5rem;
+    }
+    .timer-status.active { display: flex; }
+    .timer-dot {
+      width: 8px; height: 8px; border-radius: 50%;
+      background: #f59e0b; box-shadow: 0 0 6px #f59e0b;
+      animation: pulse 1s ease-in-out infinite;
+    }
+    @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.3} }
+
+    /* Buttons */
+    .btn-send {
+      width: 100%;
+      background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%);
+      border: none; border-radius: 0.75rem; padding: 0.9rem;
+      font-size: 1rem; font-weight: 600; color: #fff;
+      cursor: pointer; transition: all 0.2s;
+      display: flex; align-items: center; justify-content: center; gap: 0.5rem;
+    }
+    .btn-send:hover:not(:disabled) {
+      background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%);
+      transform: translateY(-1px);
+      box-shadow: 0 8px 20px rgba(59,130,246,0.35);
+    }
+    .btn-send:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+
+    .btn-repeat {
+      background: linear-gradient(135deg, #7c3aed 0%, #5b21b6 100%);
+      margin-top: 0.6rem;
+    }
+    .btn-repeat:hover:not(:disabled) {
+      background: linear-gradient(135deg, #6d28d9 0%, #4c1d95 100%);
+    }
+
+    .btn-stop {
+      width: 100%; background: #450a0a; border: 1px solid #7f1d1d;
+      border-radius: 0.75rem; padding: 0.75rem; font-size: 0.95rem;
+      font-weight: 600; color: #fca5a5; cursor: pointer;
+      transition: all 0.2s; margin-top: 0.6rem; display: none;
+    }
+    .btn-stop:hover { background: #7f1d1d; }
+    .btn-stop.show  { display: block; }
+
+    /* Feedback */
+    .feedback {
+      margin-top: 1rem; border-radius: 0.6rem;
+      padding: 0.7rem 1rem; font-size: 0.88rem; font-weight: 500;
+      display: none; align-items: center; gap: 0.5rem;
+    }
+    .feedback.success { background: #14532d; color: #86efac; display: flex; }
+    .feedback.error   { background: #450a0a; color: #fca5a5; display: flex; }
+    .feedback.info    { background: #1e3a5f; color: #93c5fd; display: flex; }
+
+    /* Spinner */
+    .spinner {
+      width: 18px; height: 18px;
+      border: 2px solid rgba(255,255,255,0.3);
+      border-top-color: #fff; border-radius: 50%;
+      animation: spin 0.7s linear infinite; display: none;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+  </style>
+</head>
+<body>
+<div class="card">
+
+  <div class="header" style="justify-content: space-between;">
+    <div style="display: flex; align-items: center; gap: 0.75rem;">
+      <div class="header-icon">📺</div>
+      <div class="header-text">
+        <h1>TV Nachricht</h1>
+        <p>Kinderzimmer — Sprachausgabe &amp; Bildschirm</p>
+      </div>
+    </div>
+    <form method="POST" action="/logout" style="display: flex; align-items: center;">
+      <button type="submit" style="background: none; border: none; cursor: pointer; color: #64748b; font-size: 0.85rem; padding: 0.5rem 0.75rem; border-radius: 0.5rem; transition: all 0.2s; hover: background: #334155; text-decoration: underline;" title="Abmelden">↪ Logout</button>
+    </form>
+  </div>
+
+  <!-- Status + Toggle -->
+  <div class="status-row">
+    <div class="status-left">
+      <div class="dot" id="statusDot"></div>
+      <span class="status-lbl">TV:</span>
+      <span class="status-txt" id="statusText">Lädt…</span>
+    </div>
+    <div class="toggle-wrap">
+      <span class="toggle-label-txt" id="toggleLbl">AUS</span>
+      <label class="toggle">
+        <input type="checkbox" id="tvToggle" onchange="toggleTV()">
+        <div class="toggle-track"></div>
+        <div class="toggle-thumb"></div>
+      </label>
+    </div>
+  </div>
+
+  <!-- Quick messages -->
+  <div class="section-label">Schnellnachrichten</div>
+  <div class="quick-btns">
+    <button class="quick-btn" onclick="setMsg('Ab ins Bett!')">🛏 Ab ins Bett!</button>
+    <button class="quick-btn" onclick="setMsg('Gute Nacht!')">🌙 Gute Nacht!</button>
+    <button class="quick-btn" onclick="setMsg('Aufstehen!')">☀️ Aufstehen</button>
+    <button class="quick-btn" onclick="setMsg('Tasche packen!')">🎒 Tasche packen!</button>
+    <button class="quick-btn" onclick="setMsg('Zähne putzen!')">🪥 Zähne putzen!</button>
+    <button class="quick-btn" onclick="setMsg('PC aus!')">💻 PC aus!</button>
+    <button class="quick-btn" onclick="setMsg('Feierabend!')">🎉 Feierabend!</button>
+    <button class="quick-btn" onclick="setMsg('Gleich ist vorbei.')">⏱ Gleich vorbei</button>
+  </div>
+
+  <!-- Input -->
+  <textarea id="msgInput" placeholder="Nachricht eingeben…" maxlength="300"
+    oninput="updateCount()" onkeydown="handleKey(event)"></textarea>
+  <div class="char-count"><span id="charCount">0</span> / 300</div>
+
+  <!-- Timer -->
+  <div class="timer-box">
+    <div class="section-label">⏰ Wiederholen</div>
+    <div class="timer-row">
+      <div class="timer-field">
+        <label>Intervall</label>
+        <input type="number" id="timerInterval" value="30" min="1" max="9999">
+      </div>
+      <div class="timer-field">
+        <label>Einheit</label>
+        <select id="timerUnit">
+          <option value="sec">Sekunden</option>
+          <option value="min" selected>Minuten</option>
+        </select>
+      </div>
+      <div class="timer-field">
+        <label>Wie oft</label>
+        <input type="number" id="timerCount" value="3" min="1" max="99">
+      </div>
+    </div>
+    <div class="timer-status" id="timerStatus">
+      <div class="timer-dot"></div>
+      <span id="timerStatusText">Aktiv</span>
+    </div>
+  </div>
+
+  <!-- Buttons -->
+  <button class="btn-send" id="btnSend" onclick="sendOnce()">
+    <div class="spinner" id="spinner"></div>
+    <span id="btnLabel">🔊 Einmal senden</span>
+  </button>
+
+  <button class="btn-send btn-repeat" id="btnRepeat" onclick="startRepeat()">
+    <span id="btnRepeatLabel">🔁 Mit Timer senden</span>
+  </button>
+
+  <button class="btn-stop" id="btnStop" onclick="stopRepeat()">⏹ Timer stoppen</button>
+
+  <div class="feedback" id="feedback"></div>
+
+</div>
+
+<script>
+  let tvIsOn = false;
+  let toggleBusy = false;
+
+  // ── Status ──────────────────────────────────────────────────────────────
+  async function loadStatus() {
+    try {
+      const r = await fetch('/api/tv_status');
+      const d = await r.json();
+      const dot = document.getElementById('statusDot');
+      const txt = document.getElementById('statusText');
+      const chk = document.getElementById('tvToggle');
+      const lbl = document.getElementById('toggleLbl');
+      if (d.ok) {
+        tvIsOn = d.on;
+        dot.className = 'dot ' + (d.on ? 'on' : 'off');
+        txt.textContent = d.on ? 'Eingeschaltet' : 'Ausgeschaltet';
+        if (!toggleBusy) {
+          chk.checked = d.on;
+          lbl.textContent = d.on ? 'AN' : 'AUS';
+        }
+      } else {
+        txt.textContent = 'Nicht erreichbar';
+      }
+    } catch {
+      document.getElementById('statusText').textContent = 'Fehler';
+    }
+  }
+
+  loadStatus();
+  setInterval(loadStatus, 12000);
+
+  // ── Toggle AN/AUS ────────────────────────────────────────────────────────
+  async function toggleTV() {
+    const chk = document.getElementById('tvToggle');
+    const lbl = document.getElementById('toggleLbl');
+    toggleBusy = true;
+    lbl.textContent = '…';
+
+    const endpoint = chk.checked ? '/api/turn_on' : '/api/turn_off';
+    try {
+      const r = await fetch(endpoint, { method: 'POST' });
+      const d = await r.json();
+      lbl.textContent = chk.checked ? 'AN' : 'AUS';
+      showFeedback(d.ok ? 'info' : 'error',
+        d.ok
+          ? (chk.checked ? '✅ TV wird eingeschaltet' : '✅ TV wird ausgeschaltet')
+          : '❌ Fehler: ' + (d.error || ''));
+      setTimeout(() => { toggleBusy = false; loadStatus(); }, 4000);
+    } catch (e) {
+      showFeedback('error', '❌ Verbindungsfehler: ' + e.message);
+      chk.checked = !chk.checked; // revert
+      lbl.textContent = chk.checked ? 'AN' : 'AUS';
+      toggleBusy = false;
+    }
+  }
+
+  // ── Helpers ──────────────────────────────────────────────────────────────
+  function setMsg(text) {
+    document.getElementById('msgInput').value = text;
+    updateCount();
+    document.getElementById('msgInput').focus();
+  }
+
+  function updateCount() {
+    document.getElementById('charCount').textContent =
+      document.getElementById('msgInput').value.length;
+  }
+
+  function handleKey(e) {
+    if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendOnce(); }
+  }
+
+  function showFeedback(type, html) {
+    const fb = document.getElementById('feedback');
+    fb.className = 'feedback ' + type;
+    fb.innerHTML = html;
+  }
+
+  // ── Send ─────────────────────────────────────────────────────────────────
+  async function doSend(msg) {
+    const r = await fetch('/api/send_notification', {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({ message: msg })
+    });
+    return r.json();
+  }
+
+  async function sendOnce() {
+    const msg = document.getElementById('msgInput').value.trim();
+    if (!msg) return;
+    const btn = document.getElementById('btnSend');
+    const spinner = document.getElementById('spinner');
+    const label = document.getElementById('btnLabel');
+    btn.disabled = true;
+    spinner.style.display = 'block';
+    label.textContent = 'Sende…';
+    try {
+      const d = await doSend(msg);
+      showFeedback(d.ok ? 'success' : 'error',
+        d.ok ? '✅ Nachricht auf TV gesendet — Programm wird danach wiederhergestellt'
+             : '❌ Fehler: ' + (d.error || ''));
+    } catch (e) {
+      showFeedback('error', '❌ Verbindungsfehler: ' + e.message);
+    }
+    btn.disabled = false;
+    spinner.style.display = 'none';
+    label.textContent = '🔊 Einmal senden';
+  }
+
+  // ── Timer ────────────────────────────────────────────────────────────────
+  let repeatTimer = null;
+  let repeatLeft  = 0;
+  let repeatMsg   = '';
+
+  function startRepeat() {
+    const msg = document.getElementById('msgInput').value.trim();
+    if (!msg) { showFeedback('error', '❌ Bitte erst eine Nachricht eingeben'); return; }
+
+    const interval = parseInt(document.getElementById('timerInterval').value) || 1;
+    const unit     = document.getElementById('timerUnit').value;
+    const count    = parseInt(document.getElementById('timerCount').value) || 1;
+    const ms       = interval * (unit === 'min' ? 60000 : 1000);
+
+    stopRepeat(false);
+    repeatLeft = count;
+    repeatMsg  = msg;
+
+    fireRepeat(); // immediate first shot
+
+    repeatTimer = setInterval(() => {
+      if (repeatLeft <= 0) { stopRepeat(); return; }
+      fireRepeat();
+    }, ms);
+
+    document.getElementById('btnStop').classList.add('show');
+    document.getElementById('btnRepeat').disabled = true;
+    updateTimerStatus();
+  }
+
+  async function fireRepeat() {
+    if (repeatLeft <= 0) { stopRepeat(); return; }
+    repeatLeft--;
+    updateTimerStatus();
+    try { await doSend(repeatMsg); } catch {}
+    if (repeatLeft <= 0) stopRepeat();
+  }
+
+  function updateTimerStatus() {
+    const s = document.getElementById('timerStatus');
+    const t = document.getElementById('timerStatusText');
+    if (repeatLeft > 0) {
+      s.className = 'timer-status active';
+      t.textContent = `Noch ${repeatLeft}× wird gesendet`;
+    } else {
+      s.className = 'timer-status';
+    }
+  }
+
+  function stopRepeat(showMsg = true) {
+    if (repeatTimer) { clearInterval(repeatTimer); repeatTimer = null; }
+    repeatLeft = 0;
+    document.getElementById('btnStop').classList.remove('show');
+    document.getElementById('btnRepeat').disabled = false;
+    document.getElementById('timerStatus').className = 'timer-status';
+    if (showMsg) showFeedback('info', '⏹ Timer gestoppt');
+  }
+</script>
+</body>
+</html>
